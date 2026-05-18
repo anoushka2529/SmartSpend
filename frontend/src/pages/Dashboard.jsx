@@ -8,39 +8,12 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  CartesianGrid
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  Legend
 } from "recharts";
-
-const monthlyData = [
-  { name: "Week 1", amount: 3200 },
-  { name: "Week 2", amount: 5800 },
-  { name: "Week 3", amount: 4200 },
-  { name: "Week 4", amount: 7200 }
-];
-
-const sixMonthData = [
-  { name: "Dec", amount: 18000 },
-  { name: "Jan", amount: 22000 },
-  { name: "Feb", amount: 19500 },
-  { name: "Mar", amount: 25000 },
-  { name: "Apr", amount: 21000 },
-  { name: "May", amount: 24650 }
-];
-
-const yearlyData = [
-  { name: "Jan", amount: 22000 },
-  { name: "Feb", amount: 19500 },
-  { name: "Mar", amount: 25000 },
-  { name: "Apr", amount: 21000 },
-  { name: "May", amount: 24650 },
-  { name: "Jun", amount: 0 },
-  { name: "Jul", amount: 0 },
-  { name: "Aug", amount: 0 },
-  { name: "Sep", amount: 0 },
-  { name: "Oct", amount: 0 },
-  { name: "Nov", amount: 0 },
-  { name: "Dec", amount: 0 }
-];
 
 function Dashboard() {
   const [filter, setFilter] = useState("month");
@@ -48,8 +21,26 @@ function Dashboard() {
   const [categories, setCategories] = useState([]);
   const [recentExpenses, setRecentExpenses] = useState([]);
   const [renewals, setRenewals] = useState([]);
+  const [chartData, setChartData] = useState([]);
 
   const userId = localStorage.getItem("userId");
+
+  const fetchChartData = (selectedFilter) => {
+    let endpoint = "month";
+
+    if (selectedFilter === "sixMonths") {
+      endpoint = "six-months";
+    }
+
+    if (selectedFilter === "year") {
+      endpoint = "year";
+    }
+
+    fetch(`${API_BASE_URL}/dashboard/chart/${endpoint}/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setChartData(data))
+      .catch((err) => console.log(err));
+  };
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/dashboard/summary/${userId}`)
@@ -71,25 +62,16 @@ function Dashboard() {
       .then((res) => res.json())
       .then((data) => setRenewals(data))
       .catch((err) => console.log(err));
+
+    fetchChartData(filter);
   }, [userId]);
-
-  const getChartData = () => {
-  if (recentExpenses.length === 0) {
-    return [];
-  }
-
-  return recentExpenses.map((expense) => ({
-    name: expense.expenseDate,
-    amount: expense.amount
-  }));
-};
 
   const totalExpenses = summary?.totalExpenses || 0;
   const totalSubscriptionCost = summary?.totalSubscriptionCost || 0;
   const monthlyBudget = summary?.monthlyBudget || 0;
   const remainingBudget = summary?.remainingBudget || 0;
   const wasteAlertCount = summary?.wasteAlertCount || 0;
-
+  const COLORS = ["#10b981", "#3b82f6", "#f97316", "#ef4444", "#8b5cf6"];
   const budgetUsed =
     monthlyBudget > 0
       ? Math.round((totalExpenses / monthlyBudget) * 100)
@@ -100,7 +82,6 @@ function Dashboard() {
       <h1 className="page-title">Dashboard</h1>
 
       <div className="dashboard-cards">
-
         <div className="summary-card">
           <p>Total Expenses</p>
           <h2>₹{totalExpenses}</h2>
@@ -134,11 +115,9 @@ function Dashboard() {
           <h2 className="orange-text">{wasteAlertCount}</h2>
           <span className="orange-text">Needs your attention</span>
         </div>
-
       </div>
 
       <div className="dashboard-grid">
-
         <div className="chart-card large-card">
           <div className="card-header">
             <h3>Monthly Expenses</h3>
@@ -146,7 +125,10 @@ function Dashboard() {
             <select
               className="filter-select"
               value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                fetchChartData(e.target.value);
+              }}
             >
               <option value="month">This Month</option>
               <option value="sixMonths">Last 6 Months</option>
@@ -156,9 +138,9 @@ function Dashboard() {
 
           <div className="real-chart">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={getChartData()}>
+              <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
+                <XAxis dataKey="label" />
                 <YAxis />
                 <Tooltip />
                 <Line
@@ -173,21 +155,37 @@ function Dashboard() {
         </div>
 
         <div className="chart-card">
-          <h3>Expenses by Category</h3>
+  <h3>Expenses by Category</h3>
 
-          {categories.length === 0 ? (
-            <p className="empty-text">No category data available.</p>
-          ) : (
-            <div className="category-list">
-              {categories.map((item, index) => (
-                <div className="category-row" key={index}>
-                  <span>{item.category}</span>
-                  <strong>₹{item.totalAmount}</strong>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+  {categories.length === 0 ? (
+    <p className="empty-text">No category data available.</p>
+  ) : (
+    <div className="pie-chart-box">
+      <ResponsiveContainer width="100%" height={230}>
+        <PieChart>
+          <Pie
+  data={categories}
+  dataKey="totalAmount"
+  nameKey="category"
+  cx="50%"
+  cy="50%"
+  outerRadius={90}
+>
+            {categories.map((entry, index) => (
+              <Cell
+                key={`cell-${index}`}
+                fill={COLORS[index % COLORS.length]}
+              />
+            ))}
+          </Pie>
+
+          <Tooltip />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  )}
+</div>
 
         <div className="chart-card">
           <h3>Upcoming Renewals</h3>
@@ -234,7 +232,6 @@ function Dashboard() {
             ))
           )}
         </div>
-
       </div>
     </div>
   );

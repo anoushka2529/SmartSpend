@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import com.smartspend.backend.dto.CategoryExpenseResponse;
 import com.smartspend.backend.entity.Expense;
 import com.smartspend.backend.entity.Subscription;
+import com.smartspend.backend.dto.ChartDataResponse;
 import java.util.List;
 
 @RestController
@@ -37,5 +38,20 @@ public class DashboardController {
     @GetMapping("/upcoming-renewals/{userId}")
     public List<Subscription> getUpcomingRenewals(@PathVariable Long userId) {
         return dashboardService.getUpcomingRenewals(userId);
+    }
+
+    @GetMapping("/chart/month/{userId}")
+    public List<ChartDataResponse> getMonthlyExpenseChart(@PathVariable Long userId) {
+        return dashboardService.getMonthlyExpenseChart(userId);
+    }
+
+    @GetMapping("/chart/six-months/{userId}")
+    public List<ChartDataResponse> getSixMonthExpenseChart(@PathVariable Long userId) {
+        return dashboardService.getSixMonthExpenseChart(userId);
+    }
+
+    @GetMapping("/chart/year/{userId}")
+    public List<ChartDataResponse> getYearlyExpenseChart(@PathVariable Long userId) {
+        return dashboardService.getYearlyExpenseChart(userId);
     }
 }

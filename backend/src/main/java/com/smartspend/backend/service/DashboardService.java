@@ -10,6 +10,9 @@ import com.smartspend.backend.repository.ExpenseRepository;
 import com.smartspend.backend.repository.SubscriptionRepository;
 import org.springframework.stereotype.Service;
 import com.smartspend.backend.dto.CategoryExpenseResponse;
+import com.smartspend.backend.dto.ChartDataResponse;
+import java.time.Month;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,14 +34,114 @@ public class DashboardService {
         }
 
         public List<Subscription> getUpcomingRenewals(Long userId) {
-    LocalDate today = LocalDate.now();
+                LocalDate today = LocalDate.now();
 
-    return subscriptionRepository
-            .findTop5ByUserIdAndRenewalDateGreaterThanEqualOrderByRenewalDateAsc(
-                    userId,
-                    today
-            );
-}
+                return subscriptionRepository
+                                .findTop5ByUserIdAndRenewalDateGreaterThanEqualOrderByRenewalDateAsc(
+                                                userId,
+                                                today);
+        }
+
+        public List<ChartDataResponse> getMonthlyExpenseChart(Long userId) {
+
+                List<Expense> expenses = expenseRepository.findByUserId(userId);
+                LocalDate today = LocalDate.now();
+
+                Map<String, Double> weeklyTotals = new LinkedHashMap<>();
+                weeklyTotals.put("Week 1", 0.0);
+                weeklyTotals.put("Week 2", 0.0);
+                weeklyTotals.put("Week 3", 0.0);
+                weeklyTotals.put("Week 4", 0.0);
+
+                for (Expense expense : expenses) {
+                        LocalDate date = expense.getExpenseDate();
+
+                        if (date.getMonth() == today.getMonth() && date.getYear() == today.getYear()) {
+                                int day = date.getDayOfMonth();
+
+                                if (day <= 7) {
+                                        weeklyTotals.put("Week 1", weeklyTotals.get("Week 1") + expense.getAmount());
+                                } else if (day <= 14) {
+                                        weeklyTotals.put("Week 2", weeklyTotals.get("Week 2") + expense.getAmount());
+                                } else if (day <= 21) {
+                                        weeklyTotals.put("Week 3", weeklyTotals.get("Week 3") + expense.getAmount());
+                                } else {
+                                        weeklyTotals.put("Week 4", weeklyTotals.get("Week 4") + expense.getAmount());
+                                }
+                        }
+                }
+
+                List<ChartDataResponse> response = new ArrayList<>();
+
+                for (String week : weeklyTotals.keySet()) {
+                        response.add(new ChartDataResponse(week, weeklyTotals.get(week)));
+                }
+
+                return response;
+        }
+
+        public List<ChartDataResponse> getSixMonthExpenseChart(Long userId) {
+
+                List<Expense> expenses = expenseRepository.findByUserId(userId);
+                LocalDate today = LocalDate.now();
+
+                Map<String, Double> monthlyTotals = new LinkedHashMap<>();
+
+                for (int i = 5; i >= 0; i--) {
+                        LocalDate monthDate = today.minusMonths(i);
+                        monthlyTotals.put(monthDate.getMonth().name().substring(0, 3), 0.0);
+                }
+
+                for (Expense expense : expenses) {
+                        LocalDate date = expense.getExpenseDate();
+
+                        for (int i = 5; i >= 0; i--) {
+                                LocalDate monthDate = today.minusMonths(i);
+
+                                if (date.getMonth() == monthDate.getMonth() && date.getYear() == monthDate.getYear()) {
+                                        String label = monthDate.getMonth().name().substring(0, 3);
+                                        monthlyTotals.put(label, monthlyTotals.get(label) + expense.getAmount());
+                                }
+                        }
+                }
+
+                List<ChartDataResponse> response = new ArrayList<>();
+
+                for (String month : monthlyTotals.keySet()) {
+                        response.add(new ChartDataResponse(month, monthlyTotals.get(month)));
+                }
+
+                return response;
+        }
+
+        public List<ChartDataResponse> getYearlyExpenseChart(Long userId) {
+
+                List<Expense> expenses = expenseRepository.findByUserId(userId);
+                Integer currentYear = LocalDate.now().getYear();
+
+                Map<String, Double> yearlyTotals = new LinkedHashMap<>();
+
+                for (Month month : Month.values()) {
+                        yearlyTotals.put(month.name().substring(0, 3), 0.0);
+                }
+
+                for (Expense expense : expenses) {
+                        LocalDate date = expense.getExpenseDate();
+
+                        if (date.getYear() == currentYear) {
+                                String label = date.getMonth().name().substring(0, 3);
+                                yearlyTotals.put(label, yearlyTotals.get(label) + expense.getAmount());
+                        }
+                }
+
+                List<ChartDataResponse> response = new ArrayList<>();
+
+                for (String month : yearlyTotals.keySet()) {
+                        response.add(new ChartDataResponse(month, yearlyTotals.get(month)));
+                }
+
+                return response;
+        }
 
         public List<CategoryExpenseResponse> getCategoryWiseExpenses(Long userId) {
 
