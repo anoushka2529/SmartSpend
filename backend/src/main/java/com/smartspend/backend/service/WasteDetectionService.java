@@ -5,7 +5,6 @@ import com.smartspend.backend.entity.Subscription;
 import com.smartspend.backend.repository.SubscriptionRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -45,20 +44,6 @@ public class WasteDetectionService {
                         "High Recurring Expense",
                         subscription.getSubscriptionName() + " costs ₹" + subscription.getCost() + " per cycle.",
                         "Medium"));
-            }
-        }
-
-        LocalDate today = LocalDate.now();
-
-        for (Subscription subscription : subscriptions) {
-            if (subscription.getRenewalDate() != null &&
-                    !subscription.getRenewalDate().isBefore(today) &&
-                    !subscription.getRenewalDate().isAfter(today.plusDays(7))) {
-
-                alerts.add(new WasteAlertResponse(
-                        "Upcoming Renewal",
-                        subscription.getSubscriptionName() + " renews on " + subscription.getRenewalDate(),
-                        "Low"));
             }
         }
 
