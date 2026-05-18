@@ -1,5 +1,6 @@
 package com.smartspend.backend.controller;
 
+import com.smartspend.backend.dto.UserProfileResponse;
 import com.smartspend.backend.entity.User;
 import com.smartspend.backend.repository.UserRepository;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +17,19 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable Long id) {
-        return userRepository.findById(id).orElse(null);
+    public UserProfileResponse getUserById(@PathVariable Long id) {
+
+        User user = userRepository.findById(id).orElse(null);
+
+        if (user == null) {
+            return null;
+        }
+
+        return new UserProfileResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getCreatedAt());
     }
 }
