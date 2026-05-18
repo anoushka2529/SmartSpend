@@ -34,4 +34,9 @@ public class ExpenseController {
             @RequestBody ExpenseRequest request) {
         return expenseService.updateExpense(expenseId, request);
     }
+
+    @DeleteMapping("/delete/{expenseId}")
+    public String deleteExpense(@PathVariable Long expenseId) {
+        return expenseService.deleteExpense(expenseId);
+    }
 }

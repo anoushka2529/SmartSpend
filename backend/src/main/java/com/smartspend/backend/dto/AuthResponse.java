@@ -6,15 +6,17 @@ public class AuthResponse {
     private Long userId;
     private String fullName;
     private String email;
+    private String phone;
 
     public AuthResponse() {
     }
 
-    public AuthResponse(String message, Long userId, String fullName, String email) {
+    public AuthResponse(String message, Long userId, String fullName, String email, String phone) {
         this.message = message;
         this.userId = userId;
         this.fullName = fullName;
         this.email = email;
+        this.phone = phone;
     }
 
     public String getMessage() {
@@ -33,19 +35,7 @@ public class AuthResponse {
         return email;
     }
 
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
+    public String getPhone() {
+        return phone;
     }
 }

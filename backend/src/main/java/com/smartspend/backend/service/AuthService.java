@@ -45,7 +45,7 @@ public class AuthService {
         Optional<User> userOptional = userRepository.findByEmail(loginRequest.getEmail());
 
         if (userOptional.isEmpty()) {
-            return new AuthResponse("User not found", null, null, null);
+            return new AuthResponse("User not found", null, null, null, null);
         }
 
         User user = userOptional.get();
@@ -53,13 +53,14 @@ public class AuthService {
         if (!passwordEncoder.matches(
                 loginRequest.getPassword(),
                 user.getPassword())) {
-            return new AuthResponse("Invalid password", null, null, null);
+            return new AuthResponse("Invalid password", null, null, null, null);
         }
 
         return new AuthResponse(
                 "Login successful",
                 user.getId(),
                 user.getFullName(),
-                user.getEmail());
+                user.getEmail(),
+                user.getPhone());
     }
 }

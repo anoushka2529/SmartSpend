@@ -69,6 +69,20 @@ function AddExpense() {
     setPaymentMethod(expense.paymentMethod);
     setNotes(expense.notes);
   };
+  const handleDelete = async (expenseId) => {
+  const confirmDelete = window.confirm("Are you sure you want to delete this expense?");
+
+  if (!confirmDelete) return;
+
+  const response = await fetch(`${API_BASE_URL}/expenses/delete/${expenseId}`, {
+    method: "DELETE"
+  });
+
+  const data = await response.text();
+  alert(data);
+
+  fetchExpenses();
+};
 
   return (
     <div>
@@ -153,10 +167,20 @@ function AddExpense() {
                   <td>{expense.expenseDate}</td>
                   <td>{expense.paymentMethod}</td>
                   <td>
-                    <button className="edit-btn" onClick={() => handleEdit(expense)}>
-                      Edit
-                    </button>
-                  </td>
+  <button
+    className="edit-btn"
+    onClick={() => handleEdit(expense)}
+  >
+    Edit
+  </button>
+
+  <button
+    className="delete-btn"
+    onClick={() => handleDelete(expense.id)}
+  >
+    Delete
+  </button>
+</td>
                 </tr>
               ))}
             </tbody>

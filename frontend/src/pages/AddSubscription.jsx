@@ -152,10 +152,20 @@ function AddSubscription() {
                   <td>{subscription.billingCycle}</td>
                   <td>{subscription.renewalDate}</td>
                   <td>
-                    <button className="edit-btn" onClick={() => handleEdit(subscription)}>
-                      Edit
-                    </button>
-                  </td>
+  <button
+    className="edit-btn"
+    onClick={() => handleEdit(subscription)}
+  >
+    Edit
+  </button>
+
+  <button
+    className="delete-btn"
+    onClick={() => handleDelete(subscription.id)}
+  >
+    Delete
+  </button>
+</td>
                 </tr>
               ))}
             </tbody>

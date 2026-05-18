@@ -1,29 +1,30 @@
 import { Link } from "react-router-dom";
+import walletLogo from "../assets/wallet.png";
+function Sidebar() {
+  return (
+    <div className="sidebar">
+      <div className="sidebar-header">
 
-function Sidebar(){
+    <img
+      src={walletLogo}
+      alt="SmartSpend"
+      className="sidebar-wallet-logo"
+    />
 
-return(
-
-<div className="sidebar">
-
-<h2>SmartSpend</h2>
-
-<Link to="/dashboard">Dashboard</Link>
-
-<Link to="/expense">Add Expense</Link>
-
-<Link to="/subscription">Subscriptions</Link>
-
-<Link to="/budget">Budget</Link>
-
-<Link to="/waste-alerts">Waste Alerts</Link>
-
-<Link to="/profile">Profile</Link>
+    <h2 className="sidebar-logo">
+      SmartSpend
+    </h2>
 
 </div>
 
-)
-
+      <Link to="/dashboard">📊 Dashboard</Link>
+      <Link to="/expense">➕ Add Expense</Link>
+      <Link to="/subscription">📅 Add Subscription</Link>
+      <Link to="/budget">💼 Budget</Link>
+      <Link to="/waste-alerts">🔔 Waste Alerts</Link>
+      <Link to="/profile">👤 Profile</Link>
+    </div>
+  );
 }
 
 export default Sidebar;

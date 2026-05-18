@@ -22,6 +22,17 @@ public class SubscriptionService {
         this.userRepository = userRepository;
     }
 
+    public String deleteSubscription(Long subscriptionId) {
+        Subscription subscription = subscriptionRepository.findById(subscriptionId).orElse(null);
+
+        if (subscription == null) {
+            return "Subscription not found";
+        }
+
+        subscriptionRepository.delete(subscription);
+        return "Subscription deleted successfully";
+    }
+
     public String updateSubscription(Long subscriptionId, SubscriptionRequest request) {
 
         Subscription subscription = subscriptionRepository.findById(subscriptionId)

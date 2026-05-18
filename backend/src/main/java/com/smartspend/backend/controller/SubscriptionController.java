@@ -34,4 +34,9 @@ public class SubscriptionController {
             @RequestBody SubscriptionRequest request) {
         return subscriptionService.updateSubscription(subscriptionId, request);
     }
+
+    @DeleteMapping("/delete/{subscriptionId}")
+    public String deleteSubscription(@PathVariable Long subscriptionId) {
+        return subscriptionService.deleteSubscription(subscriptionId);
+    }
 }

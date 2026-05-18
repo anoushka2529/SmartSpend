@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import Signup from "./pages/Signup";
 import Layout from "./components/Layout";
 
 import Login from "./pages/Login";
@@ -17,6 +17,7 @@ function App() {
       <Routes>
 
         <Route path="/" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
 
         <Route element={<Layout />}>
 

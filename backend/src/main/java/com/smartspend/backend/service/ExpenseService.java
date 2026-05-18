@@ -22,6 +22,17 @@ public class ExpenseService {
         this.userRepository = userRepository;
     }
 
+    public String deleteExpense(Long expenseId) {
+        Expense expense = expenseRepository.findById(expenseId).orElse(null);
+
+        if (expense == null) {
+            return "Expense not found";
+        }
+
+        expenseRepository.delete(expense);
+        return "Expense deleted successfully";
+    }
+
     public String updateExpense(Long expenseId, ExpenseRequest request) {
 
         Expense expense = expenseRepository.findById(expenseId)
