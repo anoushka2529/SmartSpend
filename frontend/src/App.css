@@ -641,3 +641,7 @@ border-radius:8px;
 outline:none;
 cursor:pointer;
 }
+.empty-text{
+color:#64748b;
+margin-top:20px;
+}

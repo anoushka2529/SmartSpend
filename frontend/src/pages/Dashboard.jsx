@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import API_BASE_URL from "../api";
+
 import {
   LineChart,
   Line,
@@ -42,6 +44,16 @@ const yearlyData = [
 
 function Dashboard() {
   const [filter, setFilter] = useState("month");
+  const [summary, setSummary] = useState(null);
+
+  const userId = localStorage.getItem("userId");
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/dashboard/summary/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setSummary(data))
+      .catch((err) => console.log(err));
+  }, [userId]);
 
   const getChartData = () => {
     if (filter === "sixMonths") return sixMonthData;
@@ -49,40 +61,61 @@ function Dashboard() {
     return monthlyData;
   };
 
+  const totalExpenses = summary?.totalExpenses || 0;
+  const totalSubscriptionCost = summary?.totalSubscriptionCost || 0;
+  const monthlyBudget = summary?.monthlyBudget || 0;
+  const remainingBudget = summary?.remainingBudget || 0;
+  const wasteAlertCount = summary?.wasteAlertCount || 0;
+
+  const budgetUsed =
+    monthlyBudget > 0
+      ? Math.round((totalExpenses / monthlyBudget) * 100)
+      : 0;
+
   return (
     <div>
       <h1 className="page-title">Dashboard</h1>
 
       <div className="dashboard-cards">
+
         <div className="summary-card">
           <p>Total Expenses</p>
-          <h2>₹24,650</h2>
-          <span className="red-text">+12% from last month</span>
+          <h2>₹{totalExpenses}</h2>
+          <span className="red-text">Current month spending</span>
         </div>
 
         <div className="summary-card">
           <p>Subscriptions</p>
-          <h2>₹3,450</h2>
-          <span className="green-text">+5% from last month</span>
+          <h2>₹{totalSubscriptionCost}</h2>
+          <span className="green-text">Total recurring cost</span>
         </div>
 
         <div className="summary-card">
           <p>Budget Used</p>
-          <h2>68%</h2>
+          <h2>{budgetUsed}%</h2>
+
           <div className="progress-bar">
-            <div className="progress-fill"></div>
+            <div
+              className="progress-fill"
+              style={{ width: `${budgetUsed}%` }}
+            ></div>
           </div>
-          <span>of ₹50,000</span>
+
+          <span>
+            ₹{remainingBudget} remaining of ₹{monthlyBudget}
+          </span>
         </div>
 
         <div className="summary-card">
           <p>Waste Alerts</p>
-          <h2 className="orange-text">5</h2>
+          <h2 className="orange-text">{wasteAlertCount}</h2>
           <span className="orange-text">Needs your attention</span>
         </div>
+
       </div>
 
       <div className="dashboard-grid">
+
         <div className="chart-card large-card">
           <div className="card-header">
             <h3>Monthly Expenses</h3>
@@ -123,58 +156,25 @@ function Dashboard() {
             <div className="donut-chart"></div>
 
             <div className="legend">
-              <p><span></span> Food & Dining 30%</p>
-              <p><span></span> Shopping 20%</p>
-              <p><span></span> Transport 15%</p>
-              <p><span></span> Entertainment 15%</p>
-              <p><span></span> Bills & Utilities 10%</p>
+              <p><span></span> Food & Dining</p>
+              <p><span></span> Shopping</p>
+              <p><span></span> Transport</p>
+              <p><span></span> Entertainment</p>
+              <p><span></span> Bills</p>
             </div>
           </div>
         </div>
 
         <div className="chart-card">
           <h3>Upcoming Renewals</h3>
-
-          <div className="list-item">
-            <div className="brand-icon">N</div>
-            <div>
-              <h4>Netflix</h4>
-              <p>May 28, 2026</p>
-            </div>
-            <strong>₹649</strong>
-          </div>
-
-          <div className="list-item">
-            <div className="brand-icon green-bg">S</div>
-            <div>
-              <h4>Spotify</h4>
-              <p>May 30, 2026</p>
-            </div>
-            <strong>₹119</strong>
-          </div>
+          <p className="empty-text">Renewals will be connected next.</p>
         </div>
 
         <div className="chart-card">
           <h3>Recent Transactions</h3>
-
-          <div className="list-item">
-            <div className="brand-icon orange-bg">F</div>
-            <div>
-              <h4>Food</h4>
-              <p>Today</p>
-            </div>
-            <strong className="red-text">-₹450</strong>
-          </div>
-
-          <div className="list-item">
-            <div className="brand-icon blue-bg">S</div>
-            <div>
-              <h4>Shopping</h4>
-              <p>Yesterday</p>
-            </div>
-            <strong className="red-text">-₹1200</strong>
-          </div>
+          <p className="empty-text">Transactions will be connected next.</p>
         </div>
+
       </div>
     </div>
   );
