@@ -1,21 +1,41 @@
-function Navbar(){
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-return(
+function Navbar() {
 
-<div className="navbar">
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
-<h3>Welcome Back</h3>
+  const handleLogout = () => {
+    navigate("/");
+  };
 
-<div className="profile">
+  return (
+    <div className="navbar">
 
-👤 Anu ▼
+      <div className="menu-icon">☰</div>
 
-</div>
+      <div className="nav-right">
 
-</div>
+        <span className="notification">🔔</span>
 
-)
+        <div className="profile-box" onClick={() => setOpen(!open)}>
+          <div className="avatar">A</div>
+          <span>Hello, Anu</span>
+          <span>⌄</span>
+        </div>
 
+        {open && (
+          <div className="profile-dropdown">
+            <p onClick={() => navigate("/profile")}>View Profile</p>
+            <p className="logout" onClick={handleLogout}>Logout</p>
+          </div>
+        )}
+
+      </div>
+
+    </div>
+  );
 }
 
 export default Navbar;
