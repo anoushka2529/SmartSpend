@@ -26,6 +26,10 @@ public class DashboardService {
         private final BudgetRepository budgetRepository;
         private final WasteDetectionService wasteDetectionService;
 
+        public List<Expense> getRecentExpenses(Long userId) {
+                return expenseRepository.findTop5ByUserIdOrderByExpenseDateDesc(userId);
+        }
+
         public List<CategoryExpenseResponse> getCategoryWiseExpenses(Long userId) {
 
                 List<Expense> expenses = expenseRepository.findByUserId(userId);

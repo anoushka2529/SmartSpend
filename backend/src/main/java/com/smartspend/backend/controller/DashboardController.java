@@ -4,6 +4,7 @@ import com.smartspend.backend.dto.DashboardSummaryResponse;
 import com.smartspend.backend.service.DashboardService;
 import org.springframework.web.bind.annotation.*;
 import com.smartspend.backend.dto.CategoryExpenseResponse;
+import com.smartspend.backend.entity.Expense;
 import java.util.List;
 
 @RestController
@@ -15,6 +16,11 @@ public class DashboardController {
 
     public DashboardController(DashboardService dashboardService) {
         this.dashboardService = dashboardService;
+    }
+
+    @GetMapping("/recent-expenses/{userId}")
+    public List<Expense> getRecentExpenses(@PathVariable Long userId) {
+        return dashboardService.getRecentExpenses(userId);
     }
 
     @GetMapping("/summary/{userId}")
