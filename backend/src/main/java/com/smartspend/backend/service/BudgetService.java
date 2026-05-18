@@ -20,6 +20,20 @@ public class BudgetService {
         this.budgetRepository = budgetRepository;
         this.userRepository = userRepository;
     }
+    public String deleteBudget(Long budgetId) {
+
+    Budget budget = budgetRepository.findById(budgetId)
+            .orElse(null);
+
+    if (budget == null) {
+        return "Budget not found";
+    }
+
+    budgetRepository.delete(budget);
+
+    return "Budget deleted successfully";
+}
+    
 
     public String setBudget(BudgetRequest request) {
 

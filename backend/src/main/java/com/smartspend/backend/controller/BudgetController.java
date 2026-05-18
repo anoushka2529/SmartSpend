@@ -27,4 +27,9 @@ public class BudgetController {
     public List<Budget> getBudgetsByUser(@PathVariable Long userId) {
         return budgetService.getBudgetsByUser(userId);
     }
+
+    @DeleteMapping("/delete/{budgetId}")
+    public String deleteBudget(@PathVariable Long budgetId) {
+        return budgetService.deleteBudget(budgetId);
+    }
 }
