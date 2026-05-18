@@ -1,5 +1,6 @@
 package com.smartspend.backend.controller;
 
+import com.smartspend.backend.dto.AuthResponse;
 import com.smartspend.backend.dto.LoginRequest;
 import com.smartspend.backend.dto.SignupRequest;
 import com.smartspend.backend.service.AuthService;
@@ -22,7 +23,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequest loginRequest) {
+    public AuthResponse login(@RequestBody LoginRequest loginRequest) {
         return authService.login(loginRequest);
     }
 }

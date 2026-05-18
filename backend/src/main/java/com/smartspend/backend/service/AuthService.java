@@ -1,10 +1,12 @@
 package com.smartspend.backend.service;
 
+import com.smartspend.backend.dto.AuthResponse;
 import com.smartspend.backend.dto.LoginRequest;
 import com.smartspend.backend.dto.SignupRequest;
 import com.smartspend.backend.entity.User;
 import com.smartspend.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
+
 
 import java.util.Optional;
 
@@ -34,20 +36,24 @@ public class AuthService {
         return "Signup successful";
     }
 
-    public String login(LoginRequest loginRequest) {
+    public AuthResponse login(LoginRequest loginRequest) {
 
         Optional<User> userOptional = userRepository.findByEmail(loginRequest.getEmail());
 
         if (userOptional.isEmpty()) {
-            return "User not found";
+            return new AuthResponse("User not found", null, null, null);
         }
 
         User user = userOptional.get();
 
         if (!user.getPassword().equals(loginRequest.getPassword())) {
-            return "Invalid password";
+            return new AuthResponse("Invalid password", null, null, null);
         }
 
-        return "Login successful";
+        return new AuthResponse(
+                "Login successful",
+                user.getId(),
+                user.getFullName(),
+                user.getEmail());
     }
 }
