@@ -22,6 +22,26 @@ public class SubscriptionService {
         this.userRepository = userRepository;
     }
 
+    public String updateSubscription(Long subscriptionId, SubscriptionRequest request) {
+
+        Subscription subscription = subscriptionRepository.findById(subscriptionId)
+                .orElse(null);
+
+        if (subscription == null) {
+            return "Subscription not found";
+        }
+
+        subscription.setSubscriptionName(request.getSubscriptionName());
+        subscription.setCost(request.getCost());
+        subscription.setBillingCycle(request.getBillingCycle());
+        subscription.setRenewalDate(request.getRenewalDate());
+        subscription.setCategory(request.getCategory());
+
+        subscriptionRepository.save(subscription);
+
+        return "Subscription updated successfully";
+    }
+
     public String addSubscription(SubscriptionRequest request) {
 
         User user = userRepository.findById(request.getUserId())

@@ -27,4 +27,11 @@ public class ExpenseController {
     public List<Expense> getExpensesByUser(@PathVariable Long userId) {
         return expenseService.getExpensesByUser(userId);
     }
+
+    @PutMapping("/update/{expenseId}")
+    public String updateExpense(
+            @PathVariable Long expenseId,
+            @RequestBody ExpenseRequest request) {
+        return expenseService.updateExpense(expenseId, request);
+    }
 }

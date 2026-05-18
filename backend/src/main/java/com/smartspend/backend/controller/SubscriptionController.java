@@ -27,4 +27,11 @@ public class SubscriptionController {
     public List<Subscription> getSubscriptionsByUser(@PathVariable Long userId) {
         return subscriptionService.getSubscriptionsByUser(userId);
     }
+
+    @PutMapping("/update/{subscriptionId}")
+    public String updateSubscription(
+            @PathVariable Long subscriptionId,
+            @RequestBody SubscriptionRequest request) {
+        return subscriptionService.updateSubscription(subscriptionId, request);
+    }
 }
