@@ -74,10 +74,15 @@ function Dashboard() {
   }, [userId]);
 
   const getChartData = () => {
-    if (filter === "sixMonths") return sixMonthData;
-    if (filter === "year") return yearlyData;
-    return monthlyData;
-  };
+  if (recentExpenses.length === 0) {
+    return [];
+  }
+
+  return recentExpenses.map((expense) => ({
+    name: expense.expenseDate,
+    amount: expense.amount
+  }));
+};
 
   const totalExpenses = summary?.totalExpenses || 0;
   const totalSubscriptionCost = summary?.totalSubscriptionCost || 0;
