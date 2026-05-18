@@ -30,6 +30,16 @@ public class DashboardService {
                 return expenseRepository.findTop5ByUserIdOrderByExpenseDateDesc(userId);
         }
 
+        public List<Subscription> getUpcomingRenewals(Long userId) {
+    LocalDate today = LocalDate.now();
+
+    return subscriptionRepository
+            .findTop5ByUserIdAndRenewalDateGreaterThanEqualOrderByRenewalDateAsc(
+                    userId,
+                    today
+            );
+}
+
         public List<CategoryExpenseResponse> getCategoryWiseExpenses(Long userId) {
 
                 List<Expense> expenses = expenseRepository.findByUserId(userId);

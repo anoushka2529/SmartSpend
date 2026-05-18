@@ -5,6 +5,7 @@ import com.smartspend.backend.service.DashboardService;
 import org.springframework.web.bind.annotation.*;
 import com.smartspend.backend.dto.CategoryExpenseResponse;
 import com.smartspend.backend.entity.Expense;
+import com.smartspend.backend.entity.Subscription;
 import java.util.List;
 
 @RestController
@@ -31,5 +32,10 @@ public class DashboardController {
     @GetMapping("/category-expenses/{userId}")
     public List<CategoryExpenseResponse> getCategoryWiseExpenses(@PathVariable Long userId) {
         return dashboardService.getCategoryWiseExpenses(userId);
+    }
+
+    @GetMapping("/upcoming-renewals/{userId}")
+    public List<Subscription> getUpcomingRenewals(@PathVariable Long userId) {
+        return dashboardService.getUpcomingRenewals(userId);
     }
 }
