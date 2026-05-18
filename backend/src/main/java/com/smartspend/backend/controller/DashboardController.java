@@ -3,6 +3,8 @@ package com.smartspend.backend.controller;
 import com.smartspend.backend.dto.DashboardSummaryResponse;
 import com.smartspend.backend.service.DashboardService;
 import org.springframework.web.bind.annotation.*;
+import com.smartspend.backend.dto.CategoryExpenseResponse;
+import java.util.List;
 
 @RestController
 @RequestMapping("/dashboard")
@@ -18,5 +20,10 @@ public class DashboardController {
     @GetMapping("/summary/{userId}")
     public DashboardSummaryResponse getDashboardSummary(@PathVariable Long userId) {
         return dashboardService.getDashboardSummary(userId);
+    }
+
+    @GetMapping("/category-expenses/{userId}")
+    public List<CategoryExpenseResponse> getCategoryWiseExpenses(@PathVariable Long userId) {
+        return dashboardService.getCategoryWiseExpenses(userId);
     }
 }

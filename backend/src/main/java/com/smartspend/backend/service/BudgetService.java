@@ -29,10 +29,12 @@ public class BudgetService {
             return "User not found";
         }
 
+        String normalizedMonth = request.getMonth().trim().toUpperCase();
+
         Optional<Budget> existingBudget = budgetRepository
                 .findByUserIdAndMonthAndYear(
                         request.getUserId(),
-                        request.getMonth(),
+                        normalizedMonth,
                         request.getYear());
 
         if (existingBudget.isPresent()) {
@@ -44,7 +46,7 @@ public class BudgetService {
 
         Budget budget = new Budget(
                 request.getMonthlyLimit(),
-                request.getMonth(),
+                normalizedMonth,
                 request.getYear(),
                 user);
 
