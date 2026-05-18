@@ -645,3 +645,22 @@ cursor:pointer;
 color:#64748b;
 margin-top:20px;
 }
+.category-list{
+margin-top:20px;
+}
+
+.category-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:14px 0;
+border-bottom:1px solid #e5e7eb;
+}
+
+.category-row span{
+color:#475569;
+}
+
+.category-row strong{
+color:#111827;
+}

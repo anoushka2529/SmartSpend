@@ -45,6 +45,9 @@ const yearlyData = [
 function Dashboard() {
   const [filter, setFilter] = useState("month");
   const [summary, setSummary] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [recentExpenses, setRecentExpenses] = useState([]);
+  const [renewals, setRenewals] = useState([]);
 
   const userId = localStorage.getItem("userId");
 
@@ -52,6 +55,21 @@ function Dashboard() {
     fetch(`${API_BASE_URL}/dashboard/summary/${userId}`)
       .then((res) => res.json())
       .then((data) => setSummary(data))
+      .catch((err) => console.log(err));
+
+    fetch(`${API_BASE_URL}/dashboard/category-expenses/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setCategories(data))
+      .catch((err) => console.log(err));
+
+    fetch(`${API_BASE_URL}/dashboard/recent-expenses/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setRecentExpenses(data))
+      .catch((err) => console.log(err));
+
+    fetch(`${API_BASE_URL}/dashboard/upcoming-renewals/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setRenewals(data))
       .catch((err) => console.log(err));
   }, [userId]);
 
@@ -152,27 +170,64 @@ function Dashboard() {
         <div className="chart-card">
           <h3>Expenses by Category</h3>
 
-          <div className="category-content">
-            <div className="donut-chart"></div>
-
-            <div className="legend">
-              <p><span></span> Food & Dining</p>
-              <p><span></span> Shopping</p>
-              <p><span></span> Transport</p>
-              <p><span></span> Entertainment</p>
-              <p><span></span> Bills</p>
+          {categories.length === 0 ? (
+            <p className="empty-text">No category data available.</p>
+          ) : (
+            <div className="category-list">
+              {categories.map((item, index) => (
+                <div className="category-row" key={index}>
+                  <span>{item.category}</span>
+                  <strong>₹{item.totalAmount}</strong>
+                </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
 
         <div className="chart-card">
           <h3>Upcoming Renewals</h3>
-          <p className="empty-text">Renewals will be connected next.</p>
+
+          {renewals.length === 0 ? (
+            <p className="empty-text">No upcoming renewals.</p>
+          ) : (
+            renewals.map((item) => (
+              <div className="list-item" key={item.id}>
+                <div className="brand-icon">
+                  {item.subscriptionName?.charAt(0)}
+                </div>
+
+                <div>
+                  <h4>{item.subscriptionName}</h4>
+                  <p>{item.renewalDate}</p>
+                </div>
+
+                <strong>₹{item.cost}</strong>
+              </div>
+            ))
+          )}
         </div>
 
         <div className="chart-card">
           <h3>Recent Transactions</h3>
-          <p className="empty-text">Transactions will be connected next.</p>
+
+          {recentExpenses.length === 0 ? (
+            <p className="empty-text">No recent transactions.</p>
+          ) : (
+            recentExpenses.map((expense) => (
+              <div className="list-item" key={expense.id}>
+                <div className="brand-icon orange-bg">
+                  {expense.category?.charAt(0)}
+                </div>
+
+                <div>
+                  <h4>{expense.category}</h4>
+                  <p>{expense.expenseDate}</p>
+                </div>
+
+                <strong className="red-text">-₹{expense.amount}</strong>
+              </div>
+            ))
+          )}
         </div>
 
       </div>
