@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import API_BASE_URL from "../api";
 
 function AddExpense() {
@@ -7,12 +7,40 @@ function AddExpense() {
   const [expenseDate, setExpenseDate] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [notes, setNotes] = useState("");
+  const [expenses, setExpenses] = useState([]);
+  const [editingId, setEditingId] = useState(null);
 
   const userId = localStorage.getItem("userId");
 
+  const fetchExpenses = () => {
+    fetch(`${API_BASE_URL}/expenses/user/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setExpenses(data))
+      .catch((err) => console.log(err));
+  };
+
+  useEffect(() => {
+    fetchExpenses();
+  }, []);
+
+  const clearForm = () => {
+    setAmount("");
+    setCategory("");
+    setExpenseDate("");
+    setPaymentMethod("");
+    setNotes("");
+    setEditingId(null);
+  };
+
   const handleSubmit = async () => {
-    const response = await fetch(`${API_BASE_URL}/expenses/add`, {
-      method: "POST",
+    const url = editingId
+      ? `${API_BASE_URL}/expenses/update/${editingId}`
+      : `${API_BASE_URL}/expenses/add`;
+
+    const method = editingId ? "PUT" : "POST";
+
+    const response = await fetch(url, {
+      method,
       headers: {
         "Content-Type": "application/json"
       },
@@ -29,11 +57,17 @@ function AddExpense() {
     const data = await response.text();
     alert(data);
 
-    setAmount("");
-    setCategory("");
-    setExpenseDate("");
-    setPaymentMethod("");
-    setNotes("");
+    clearForm();
+    fetchExpenses();
+  };
+
+  const handleEdit = (expense) => {
+    setEditingId(expense.id);
+    setAmount(expense.amount);
+    setCategory(expense.category);
+    setExpenseDate(expense.expenseDate);
+    setPaymentMethod(expense.paymentMethod);
+    setNotes(expense.notes);
   };
 
   return (
@@ -43,7 +77,6 @@ function AddExpense() {
 
       <div className="form-layout">
         <div className="form-card">
-
           <div className="form-row">
             <div className="form-group">
               <label>Amount (₹)</label>
@@ -87,10 +120,48 @@ function AddExpense() {
           </div>
 
           <div className="form-actions">
-            <button className="primary-btn" onClick={handleSubmit}>Add Expense</button>
+            <button className="secondary-btn" onClick={clearForm}>Clear</button>
+            <button className="primary-btn" onClick={handleSubmit}>
+              {editingId ? "Update Expense" : "Add Expense"}
+            </button>
           </div>
-
         </div>
+      </div>
+
+      <div className="table-card">
+        <h3>Your Expenses</h3>
+
+        {expenses.length === 0 ? (
+          <p className="empty-text">No expenses added yet.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Payment</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {expenses.map((expense) => (
+                <tr key={expense.id}>
+                  <td>{expense.category}</td>
+                  <td>₹{expense.amount}</td>
+                  <td>{expense.expenseDate}</td>
+                  <td>{expense.paymentMethod}</td>
+                  <td>
+                    <button className="edit-btn" onClick={() => handleEdit(expense)}>
+                      Edit
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );
