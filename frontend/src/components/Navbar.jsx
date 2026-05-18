@@ -20,8 +20,10 @@ function Navbar() {
         <span className="notification">🔔</span>
 
         <div className="profile-box" onClick={() => setOpen(!open)}>
-          <div className="avatar">A</div>
-          <span>Hello, Anu</span>
+          <div className="avatar">
+  {localStorage.getItem("fullName")?.charAt(0)}
+</div>
+          <span>Hello, {localStorage.getItem("fullName")}</span>
           <span>⌄</span>
         </div>
 

@@ -1,93 +1,100 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../api";
 
 function Login() {
+  const navigate = useNavigate();
 
-const navigate=useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-const handleLogin=()=>{
+  const handleLogin = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      });
 
-navigate("/dashboard");
+      const data = await response.json();
 
-};
+      if (data.message === "Login successful") {
+        localStorage.setItem("userId", data.userId);
+        localStorage.setItem("fullName", data.fullName);
+        localStorage.setItem("email", data.email);
 
-return(
+        navigate("/dashboard");
+      } else {
+        alert(data.message);
+      }
 
-<div className="login-container">
+    } catch (error) {
+      alert("Unable to connect to backend");
+      console.log(error);
+    }
+  };
 
-<div className="login-left">
+  return (
+    <div className="login-container">
 
-<h1>SmartSpend</h1>
+      <div className="login-left">
+        <h1>SmartSpend</h1>
 
-<h2>
-Track Smarter.
-<br/>
-Spend Better.
-</h2>
+        <h2>
+          Track Smarter.
+          <br />
+          Spend Better.
+        </h2>
 
-<p>
-Manage your expenses, subscriptions,
-set budgets and cut unnecessary spending.
-</p>
+        <p>
+          Manage your expenses, subscriptions,
+          set budgets and cut unnecessary spending.
+        </p>
+      </div>
 
-</div>
+      <div className="login-card">
+        <h2>Welcome Back!</h2>
+        <p>Login to continue</p>
 
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-<div className="login-card">
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-<h2>Welcome Back!</h2>
+        <div className="remember">
+          <label>
+            <input type="checkbox" />
+            Remember me
+          </label>
 
-<p>Login to continue</p>
+          <span>Forgot Password?</span>
+        </div>
 
-<input
-type="email"
-placeholder="Email"
-/>
+        <button onClick={handleLogin}>
+          Login
+        </button>
 
-<input
-type="password"
-placeholder="Password"
-/>
+        <p>
+          Don't have an account? Sign up
+        </p>
+      </div>
 
-<div className="remember">
-
-<label>
-
-<input type="checkbox"/>
-
-Remember me
-
-</label>
-
-<span>
-
-Forgot Password?
-
-</span>
-
-</div>
-
-<button
-onClick={handleLogin}
->
-
-Login
-
-</button>
-
-<p>
-
-Don't have an account?
-
-Sign up
-
-</p>
-
-</div>
-
-</div>
-
-)
-
+    </div>
+  );
 }
 
 export default Login;
