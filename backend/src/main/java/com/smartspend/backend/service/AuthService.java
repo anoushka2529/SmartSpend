@@ -6,7 +6,7 @@ import com.smartspend.backend.dto.SignupRequest;
 import com.smartspend.backend.entity.User;
 import com.smartspend.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -14,9 +14,13 @@ import java.util.Optional;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository userRepository) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public String signup(SignupRequest signupRequest) {
@@ -28,7 +32,7 @@ public class AuthService {
         User user = new User(
                 signupRequest.getFullName(),
                 signupRequest.getEmail(),
-                signupRequest.getPassword(),
+                passwordEncoder.encode(signupRequest.getPassword()),
                 signupRequest.getPhone());
 
         userRepository.save(user);
@@ -46,7 +50,9 @@ public class AuthService {
 
         User user = userOptional.get();
 
-        if (!user.getPassword().equals(loginRequest.getPassword())) {
+        if (!passwordEncoder.matches(
+                loginRequest.getPassword(),
+                user.getPassword())) {
             return new AuthResponse("Invalid password", null, null, null);
         }
 
