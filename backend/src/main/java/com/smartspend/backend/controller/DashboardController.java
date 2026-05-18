@@ -1,0 +1,22 @@
+package com.smartspend.backend.controller;
+
+import com.smartspend.backend.dto.DashboardSummaryResponse;
+import com.smartspend.backend.service.DashboardService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/dashboard")
+@CrossOrigin(origins = "*")
+public class DashboardController {
+
+    private final DashboardService dashboardService;
+
+    public DashboardController(DashboardService dashboardService) {
+        this.dashboardService = dashboardService;
+    }
+
+    @GetMapping("/summary/{userId}")
+    public DashboardSummaryResponse getDashboardSummary(@PathVariable Long userId) {
+        return dashboardService.getDashboardSummary(userId);
+    }
+}
