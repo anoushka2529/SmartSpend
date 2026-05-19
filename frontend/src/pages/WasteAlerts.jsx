@@ -22,10 +22,22 @@ function WasteAlerts() {
   const highCount = alerts.filter((a) => a.severity === "High").length;
   const mediumCount = alerts.filter((a) => a.severity === "Medium").length;
 
+  const hasRecurringRisk = alerts.some((alert) =>
+    alert.alertType.toLowerCase().includes("recurring")
+  );
+
+  const hasDuplicateRisk = alerts.some((alert) =>
+    alert.alertType.toLowerCase().includes("duplicate")
+  );
+
+  const hasSpikeRisk = alerts.some((alert) =>
+    alert.alertType.toLowerCase().includes("spike")
+  );
+
   const getAlertIcon = (type) => {
-    if (type.includes("Duplicate")) return "🔁";
-    if (type.includes("Recurring")) return "💳";
-    if (type.includes("Spike")) return "📈";
+    if (type.toLowerCase().includes("duplicate")) return "🔁";
+    if (type.toLowerCase().includes("recurring")) return "💳";
+    if (type.toLowerCase().includes("spike")) return "📈";
     return "⚠️";
   };
 
@@ -46,10 +58,10 @@ function WasteAlerts() {
           </p>
         </div>
 
-        
+        <div className="waste-hero-icon">🧠</div>
       </div>
 
-      <div className="dashboard-cards">
+      <div className="waste-summary-cards">
         <div className="summary-card">
           <p>Total Alerts</p>
           <h2>{alerts.length}</h2>
@@ -68,11 +80,7 @@ function WasteAlerts() {
           <span>Review soon</span>
         </div>
 
-        <div className="summary-card">
-          <p>Recurring Spend</p>
-          <h2>₹{summary?.totalSubscriptionCost || 0}</h2>
-          <span className="green-text">Subscription cost</span>
-        </div>
+       
       </div>
 
       {alerts.length === 0 ? (
@@ -84,134 +92,78 @@ function WasteAlerts() {
           </p>
         </div>
       ) : (
-        <div className="waste-grid">
-          {alerts.map((alert, index) => (
-            <div className={getAlertClass(alert.severity)} key={index}>
-              <div className="waste-card-top">
-                <div className="waste-icon">
-                  {getAlertIcon(alert.alertType)}
+        <>
+          <div className="waste-grid">
+            {alerts.map((alert, index) => (
+              <div className={getAlertClass(alert.severity)} key={index}>
+                <div className="waste-card-top">
+                  <div className="waste-icon">
+                    {getAlertIcon(alert.alertType)}
+                  </div>
+
+                  <span className="severity-pill">
+                    {alert.severity}
+                  </span>
                 </div>
 
-                <span className="severity-pill">
-                  {alert.severity}
-                </span>
+                <h3>{alert.alertType}</h3>
+
+                <p>{alert.message}</p>
               </div>
+            ))}
+          </div>
 
-              <h3>{alert.alertType}</h3>
+          <div className="solution-grid">
+            {hasRecurringRisk && (
+              <div className="recurring-solution-card">
+                <div className="recurring-card-header">
+                  <div className="recurring-icon">💳</div>
+                  <h3>Solution: High Recurring Cost</h3>
+                </div>
 
-              <p>{alert.message}</p>
+                <div className="solution-points">
+                  <div className="solution-item"> Cancel rarely used subscriptions</div>
+                  <div className="solution-item"> Downgrade premium plans</div>
+                  <div className="solution-item"> Set monthly subscription limits</div>
+                  <div className="solution-item"> Compare recurring cost with budget</div>
+                </div>
+              </div>
+            )}
 
-      
-            </div>
-          ))}
-        </div>  
+            {hasDuplicateRisk && (
+              <div className="recurring-solution-card">
+                <div className="recurring-card-header">
+                  <div className="recurring-icon">🔁</div>
+                  <h3>Solution: Duplicate Subscription Risk</h3>
+                </div>
+
+                <div className="solution-points">
+                  <div className="solution-item"> Remove one duplicate service</div>
+                  <div className="solution-item"> Compare features before renewing both</div>
+                  <div className="solution-item"> Use shared or family plans if possible</div>
+                  <div className="solution-item"> Keep only one service for the same purpose</div>
+                </div>
+              </div>
+            )}
+
+            {hasSpikeRisk && (
+              <div className="recurring-solution-card">
+                <div className="recurring-card-header">
+                  <div className="recurring-icon">📈</div>
+                  <h3>Solution: Spending Spike</h3>
+                </div>
+
+                <div className="solution-points">
+                  <div className="solution-item"> Review recent category-wise expenses</div>
+                  <div className="solution-item"> Avoid repeated impulse purchases</div>
+                  <div className="solution-item"> Set category-level spending limits</div>
+                  <div className="solution-item"> Track this category weekly</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
       )}
-      {alerts.some(alert => alert.alertType.includes("Recurring")) && (
-
-<div className="solution-grid">
-
-{alerts.some(alert => alert.alertType.includes("Recurring")) && (
-
-<div className="recurring-solution-card">
-
-    <div className="recurring-card-header">
-        <div className="recurring-icon">💳</div>
-        <h3>Solution: High Recurring Cost</h3>
-    </div>
-
-    <div className="solution-points">
-
-        <div className="solution-item">
-             Cancel rarely used subscriptions
-        </div>
-
-        <div className="solution-item">
-             Downgrade premium plans
-        </div>
-
-        <div className="solution-item">
-             Set monthly subscription limits
-        </div>
-
-        <div className="solution-item">
-             Compare recurring cost with budget
-        </div>
-
-    </div>
-
-</div>
-
-)}
-
-{alerts.some(alert => alert.alertType.includes("Duplicate")) && (
-
-<div className="recurring-solution-card">
-
-    <div className="recurring-card-header">
-        <div className="recurring-icon">🔁</div>
-        <h3>Solution: Duplicate Subscription Risk</h3>
-    </div>
-
-    <div className="solution-points">
-
-        <div className="solution-item">
-             Remove duplicate services
-        </div>
-
-        <div className="solution-item">
-             Compare features before paying
-        </div>
-
-        <div className="solution-item">
-             Share family plans if possible
-        </div>
-
-        <div className="solution-item">
-             Keep only one service for each use case
-        </div>
-
-    </div>
-
-</div>
-
-)}
-
-{alerts.some(alert => alert.alertType.includes("Spike")) && (
-
-<div className="recurring-solution-card">
-
-    <div className="recurring-card-header">
-        
-        <h3>Solution: Spending Spike</h3>
-    </div>
-
-    <div className="solution-points">
-
-        <div className="solution-item">
-            Review recent expenses
-        </div>
-
-        <div className="solution-item">
-            Avoid impulse spending
-        </div>
-
-        <div className="solution-item">
-            Create category spending limits
-        </div>
-
-        <div className="solution-item">
-            Track spending weekly
-        </div>
-
-    </div>
-
-</div>
-
-)}
-
-</div>
-
-)}
     </div>
   );
 }

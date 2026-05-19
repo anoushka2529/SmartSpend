@@ -2,41 +2,45 @@ package com.smartspend.backend.dto;
 
 public class DashboardSummaryResponse {
 
-    private Double totalExpenses;
-    private Double totalSubscriptionCost;
-    private Double monthlyBudget;
-    private Double remainingBudget;
-    private Integer wasteAlertCount;
+    private Double totalExpensesTillNow;
+    private Double currentMonthExpenses;
+    private Double currentMonthBudget;
+    private Integer currentMonthWasteAlertCount;
+    private Double currentMonthSubscriptions;
 
     public DashboardSummaryResponse() {
     }
 
-    public DashboardSummaryResponse(Double totalExpenses, Double totalSubscriptionCost, Double monthlyBudget,
-            Double remainingBudget, Integer wasteAlertCount) {
-        this.totalExpenses = totalExpenses;
-        this.totalSubscriptionCost = totalSubscriptionCost;
-        this.monthlyBudget = monthlyBudget;
-        this.remainingBudget = remainingBudget;
-        this.wasteAlertCount = wasteAlertCount;
+    public DashboardSummaryResponse(
+            Double totalExpensesTillNow,
+            Double currentMonthExpenses,
+            Double currentMonthBudget,
+            Integer currentMonthWasteAlertCount,
+            Double currentMonthSubscriptions) {
+        this.totalExpensesTillNow = totalExpensesTillNow;
+        this.currentMonthExpenses = currentMonthExpenses;
+        this.currentMonthBudget = currentMonthBudget;
+        this.currentMonthWasteAlertCount = currentMonthWasteAlertCount;
+        this.currentMonthSubscriptions = currentMonthSubscriptions;
     }
 
-    public Double getTotalExpenses() {
-        return totalExpenses;
+    public Double getTotalExpensesTillNow() {
+        return totalExpensesTillNow;
     }
 
-    public Double getTotalSubscriptionCost() {
-        return totalSubscriptionCost;
+    public Double getCurrentMonthExpenses() {
+        return currentMonthExpenses;
     }
 
-    public Double getMonthlyBudget() {
-        return monthlyBudget;
+    public Double getCurrentMonthBudget() {
+        return currentMonthBudget;
     }
 
-    public Double getRemainingBudget() {
-        return remainingBudget;
+    public Integer getCurrentMonthWasteAlertCount() {
+        return currentMonthWasteAlertCount;
     }
 
-    public Integer getWasteAlertCount() {
-        return wasteAlertCount;
+    public Double getCurrentMonthSubscriptions() {
+        return currentMonthSubscriptions;
     }
 }

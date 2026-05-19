@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../api";
+import Toast from "../components/Toast";
 
 function Budget() {
   const [monthlyLimit, setMonthlyLimit] = useState("");
@@ -7,14 +8,20 @@ function Budget() {
   const [year, setYear] = useState("");
   const [budgets, setBudgets] = useState([]);
   const [editingBudget, setEditingBudget] = useState(false);
+  const [toast, setToast] = useState({ message: "", type: "" });
 
   const userId = localStorage.getItem("userId");
+
+  const showToast = (message, type = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast({ message: "", type: "" }), 3000);
+  };
 
   const fetchBudgets = () => {
     fetch(`${API_BASE_URL}/budgets/user/${userId}`)
       .then((res) => res.json())
       .then((data) => setBudgets(data))
-      .catch((err) => console.log(err));
+      .catch(() => showToast("Unable to fetch budgets", "error"));
   };
 
   useEffect(() => {
@@ -30,32 +37,35 @@ function Budget() {
 
   const handleSubmit = async () => {
     if (!monthlyLimit || !month || !year) {
-  alert("Please fill all budget fields");
-  return;
-}
+      showToast("Please fill all budget fields", "error");
+      return;
+    }
 
-if (Number(monthlyLimit) <= 0) {
-  alert("Monthly budget must be greater than 0");
-  return;
-}
-    const response = await fetch(`${API_BASE_URL}/budgets/set`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        monthlyLimit,
-        month,
-        year,
-        userId
-      })
-    });
+    if (Number(monthlyLimit) <= 0) {
+      showToast("Monthly budget must be greater than 0", "error");
+      return;
+    }
 
-    const data = await response.text();
-    alert(data);
+    try {
+      const response = await fetch(`${API_BASE_URL}/budgets/set`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          monthlyLimit: Number(monthlyLimit),
+          month,
+          year: Number(year),
+          userId: Number(userId)
+        })
+      });
 
-    clearForm();
-    fetchBudgets();
+      const data = await response.text();
+      showToast(data, response.ok ? "success" : "error");
+
+      clearForm();
+      fetchBudgets();
+    } catch {
+      showToast("Budget action failed", "error");
+    }
   };
 
   const handleEdit = (budget) => {
@@ -64,25 +74,28 @@ if (Number(monthlyLimit) <= 0) {
     setYear(budget.year);
     setEditingBudget(true);
   };
+
   const handleDelete = async (budgetId) => {
-  const confirmDelete = window.confirm("Are you sure you want to delete this budget?");
+    const confirmDelete = window.confirm("Are you sure you want to delete this budget?");
+    if (!confirmDelete) return;
 
-  if (!confirmDelete) {
-    return;
-  }
+    try {
+      const response = await fetch(`${API_BASE_URL}/budgets/delete/${budgetId}`, {
+        method: "DELETE"
+      });
 
-  const response = await fetch(`${API_BASE_URL}/budgets/delete/${budgetId}`, {
-    method: "DELETE"
-  });
-
-  const data = await response.text();
-  alert(data);
-
-  fetchBudgets();
-};
+      const data = await response.text();
+      showToast(data, response.ok ? "success" : "error");
+      fetchBudgets();
+    } catch {
+      showToast("Unable to delete budget", "error");
+    }
+  };
 
   return (
     <div>
+      <Toast message={toast.message} type={toast.type} />
+
       <h1 className="page-title">Budget</h1>
       <p className="page-subtitle">Set or update your monthly spending limit</p>
 
@@ -130,10 +143,7 @@ if (Number(monthlyLimit) <= 0) {
           </div>
 
           <div className="form-actions">
-            <button className="secondary-btn" onClick={clearForm}>
-              Clear
-            </button>
-
+            <button className="secondary-btn" onClick={clearForm}>Clear</button>
             <button className="primary-btn" onClick={handleSubmit}>
               {editingBudget ? "Update Budget" : "Save Budget"}
             </button>
@@ -143,8 +153,7 @@ if (Number(monthlyLimit) <= 0) {
         <div className="tip-card">
           <h3>Budget Tip</h3>
           <p>
-            Keep your monthly budget realistic and review it every month based
-            on actual spending patterns.
+            Keep your monthly budget realistic and review it every month based on actual spending patterns.
           </p>
         </div>
       </div>
@@ -171,23 +180,10 @@ if (Number(monthlyLimit) <= 0) {
                   <td>{budget.month}</td>
                   <td>{budget.year}</td>
                   <td>₹{budget.monthlyLimit}</td>
-
                   <td>
-  <button
-    className="edit-btn"
-    onClick={() => handleEdit(budget)}
-  >
-    Edit
-  </button>
-
-  <button
-    className="delete-btn"
-    onClick={() => handleDelete(budget.id)}
-  >
-    Delete
-  </button>
-</td>
-
+                    <button className="edit-btn" onClick={() => handleEdit(budget)}>Edit</button>
+                    <button className="delete-btn" onClick={() => handleDelete(budget.id)}>Delete</button>
+                  </td>
                 </tr>
               ))}
             </tbody>

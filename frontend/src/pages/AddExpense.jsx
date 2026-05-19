@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../api";
+import Toast from "../components/Toast";
 
 function AddExpense() {
   const [amount, setAmount] = useState("");
@@ -9,7 +10,7 @@ function AddExpense() {
   const [notes, setNotes] = useState("");
   const [expenses, setExpenses] = useState([]);
   const [editingId, setEditingId] = useState(null);
-
+  const [toast, setToast] = useState({ message: "", type: "" });
   const userId = localStorage.getItem("userId");
 
   const fetchExpenses = () => {
@@ -22,7 +23,14 @@ function AddExpense() {
   useEffect(() => {
     fetchExpenses();
   }, []);
+  
+  const showToast = (message, type = "success") => {
+  setToast({ message, type });
 
+  setTimeout(() => {
+    setToast({ message: "", type: "" });
+  }, 3000);
+};
   const clearForm = () => {
     setAmount("");
     setCategory("");
@@ -33,6 +41,10 @@ function AddExpense() {
   };
 
   const handleSubmit = async () => {
+    if (!amount || !category || !expenseDate || !paymentMethod) {
+  showToast("Please fill all required expense fields", "error");
+  return;
+}
     const url = editingId
       ? `${API_BASE_URL}/expenses/update/${editingId}`
       : `${API_BASE_URL}/expenses/add`;
@@ -55,7 +67,7 @@ function AddExpense() {
     });
 
     const data = await response.text();
-    alert(data);
+   showToast(data, "success");
 
     clearForm();
     fetchExpenses();
@@ -88,7 +100,7 @@ function AddExpense() {
     <div>
       <h1 className="page-title">Add Expense</h1>
       <p className="page-subtitle">Fill in the details of your expense</p>
-
+      <Toast message={toast.message} type={toast.type} />
       <div className="form-layout">
         <div className="form-card">
           <div className="form-row">

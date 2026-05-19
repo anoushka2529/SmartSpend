@@ -2,15 +2,24 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../api";
 import walletLogo from "../assets/wallet.png";
+import Toast from "../components/Toast";
 
 function Signup(){
-
   const navigate = useNavigate();
 
   const [fullName,setFullName] = useState("");
   const [email,setEmail] = useState("");
   const [phone,setPhone] = useState("");
   const [password,setPassword] = useState("");
+  const [toast,setToast] = useState({ message:"", type:"" });
+
+  const showToast = (message,type = "success") => {
+    setToast({ message,type });
+
+    setTimeout(() => {
+      setToast({ message:"", type:"" });
+    },3000);
+  };
 
   const isValidEmail = (email) =>{
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -25,74 +34,66 @@ function Signup(){
   };
 
   const handleSignup = async ()=>{
-
-    if(
-      !fullName ||
-      !email ||
-      !phone ||
-      !password
-    ){
-      alert("Please fill all fields");
+    if(!fullName || !email || !phone || !password){
+      showToast("Please fill all fields","error");
       return;
     }
 
     if(!isValidEmail(email)){
-      alert("Please enter valid email");
+      showToast("Please enter a valid email","error");
       return;
     }
 
     if(!isValidPhone(phone)){
-      alert("Phone number must contain 10 digits");
+      showToast("Phone number must contain 10 digits","error");
       return;
     }
 
     if(!isValidPassword(password)){
-      alert(
-        "Password needs uppercase, lowercase, number and special character"
-      );
+      showToast("Password needs uppercase, lowercase, number and special character","error");
       return;
     }
 
     try{
-
-      const response = await fetch(
-        `${API_BASE_URL}/auth/signup`,
-        {
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json"
-          },
-          body:JSON.stringify({
-            fullName,
-            email,
-            phone,
-            password
-          })
-        }
-      );
+      const response = await fetch(`${API_BASE_URL}/auth/signup`,{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          fullName,
+          email,
+          phone,
+          password
+        })
+      });
 
       const data = await response.text();
 
-      alert(data);
+      if(data === "Signup successful"){
+        showToast("Signup successful. Please login.","success");
 
-      if(data==="Signup successful"){
-        navigate("/");
+        setTimeout(() => {
+          navigate("/");
+        },1000);
+      }else{
+        showToast(data,"error");
       }
 
     }catch(error){
       console.log(error);
+      showToast("Unable to connect to backend","error");
     }
-
   };
 
   return(
-
     <div className="login-container">
+
+      <Toast message={toast.message} type={toast.type} />
 
       <div className="login-left">
 
         <div className="logo-container">
-
           <img
             src={walletLogo}
             alt="SmartSpend"
@@ -102,7 +103,6 @@ function Signup(){
           <h1 className="brand-logo">
             SmartSpend
           </h1>
-
         </div>
 
         <p className="brand-tagline">

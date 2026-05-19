@@ -50,4 +50,19 @@ public class ReportController {
 
         return new ResponseEntity<>(csv, headers, HttpStatus.OK);
     }
+
+    @GetMapping("/export/pdf/{userId}")
+    public ResponseEntity<byte[]> exportMonthlyPdf(@PathVariable Long userId) {
+
+        byte[] pdfBytes = reportService.generateMonthlyPdf(userId);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(
+                ContentDisposition.attachment()
+                        .filename("smartspend_monthly_report.pdf")
+                        .build());
+
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+    }
 }

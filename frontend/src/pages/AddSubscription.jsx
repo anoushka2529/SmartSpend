@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../api";
+import Toast from "../components/Toast";
 
 function AddSubscription() {
   const [subscriptionName, setSubscriptionName] = useState("");
@@ -9,14 +10,20 @@ function AddSubscription() {
   const [category, setCategory] = useState("");
   const [subscriptions, setSubscriptions] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [toast, setToast] = useState({ message: "", type: "" });
 
   const userId = localStorage.getItem("userId");
+
+  const showToast = (message, type = "success") => {
+    setToast({ message, type });
+    setTimeout(() => setToast({ message: "", type: "" }), 3000);
+  };
 
   const fetchSubscriptions = () => {
     fetch(`${API_BASE_URL}/subscriptions/user/${userId}`)
       .then((res) => res.json())
       .then((data) => setSubscriptions(data))
-      .catch((err) => console.log(err));
+      .catch(() => showToast("Unable to fetch subscriptions", "error"));
   };
 
   useEffect(() => {
@@ -33,32 +40,39 @@ function AddSubscription() {
   };
 
   const handleSubmit = async () => {
+    if (!subscriptionName || !cost || !billingCycle || !renewalDate || !category) {
+      showToast("Please fill all subscription fields", "error");
+      return;
+    }
+
     const url = editingId
       ? `${API_BASE_URL}/subscriptions/update/${editingId}`
       : `${API_BASE_URL}/subscriptions/add`;
 
     const method = editingId ? "PUT" : "POST";
 
-    const response = await fetch(url, {
-      method,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        subscriptionName,
-        cost,
-        billingCycle,
-        renewalDate,
-        category,
-        userId
-      })
-    });
+    try {
+      const response = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subscriptionName,
+          cost: Number(cost),
+          billingCycle,
+          renewalDate,
+          category,
+          userId: Number(userId)
+        })
+      });
 
-    const data = await response.text();
-    alert(data);
+      const data = await response.text();
+      showToast(data, response.ok ? "success" : "error");
 
-    clearForm();
-    fetchSubscriptions();
+      clearForm();
+      fetchSubscriptions();
+    } catch {
+      showToast("Subscription action failed", "error");
+    }
   };
 
   const handleEdit = (subscription) => {
@@ -70,8 +84,27 @@ function AddSubscription() {
     setCategory(subscription.category);
   };
 
+  const handleDelete = async (subscriptionId) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this subscription?");
+    if (!confirmDelete) return;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/subscriptions/delete/${subscriptionId}`, {
+        method: "DELETE"
+      });
+
+      const data = await response.text();
+      showToast(data, response.ok ? "success" : "error");
+      fetchSubscriptions();
+    } catch {
+      showToast("Unable to delete subscription", "error");
+    }
+  };
+
   return (
     <div>
+      <Toast message={toast.message} type={toast.type} />
+
       <h1 className="page-title">Add Subscription</h1>
       <p className="page-subtitle">Track recurring payments and renewal dates</p>
 
@@ -152,20 +185,9 @@ function AddSubscription() {
                   <td>{subscription.billingCycle}</td>
                   <td>{subscription.renewalDate}</td>
                   <td>
-  <button
-    className="edit-btn"
-    onClick={() => handleEdit(subscription)}
-  >
-    Edit
-  </button>
-
-  <button
-    className="delete-btn"
-    onClick={() => handleDelete(subscription.id)}
-  >
-    Delete
-  </button>
-</td>
+                    <button className="edit-btn" onClick={() => handleEdit(subscription)}>Edit</button>
+                    <button className="delete-btn" onClick={() => handleDelete(subscription.id)}>Delete</button>
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Signup from "./pages/Signup";
 import Layout from "./components/Layout";
+import Reports from "./pages/Reports";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -32,7 +33,8 @@ function App() {
           <Route path="/waste-alerts" element={<WasteAlerts />} />
 
           <Route path="/profile" element={<Profile />} />
-
+          
+          <Route path="/reports" element={<Reports />} />
         </Route>
 
       </Routes>

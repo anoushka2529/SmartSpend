@@ -25,6 +25,8 @@ function Dashboard() {
 
   const userId = localStorage.getItem("userId");
 
+  const COLORS = ["#10b981", "#3b82f6", "#f97316", "#ef4444", "#8b5cf6"];
+
   const fetchChartData = (selectedFilter) => {
     let endpoint = "month";
 
@@ -66,15 +68,14 @@ function Dashboard() {
     fetchChartData(filter);
   }, [userId]);
 
-  const totalExpenses = summary?.totalExpenses || 0;
-  const totalSubscriptionCost = summary?.totalSubscriptionCost || 0;
-  const monthlyBudget = summary?.monthlyBudget || 0;
-  const remainingBudget = summary?.remainingBudget || 0;
-  const wasteAlertCount = summary?.wasteAlertCount || 0;
-  const COLORS = ["#10b981", "#3b82f6", "#f97316", "#ef4444", "#8b5cf6"];
+  const totalExpensesTillNow = summary?.totalExpensesTillNow || 0;
+  const currentMonthExpenses = summary?.currentMonthExpenses || 0;
+  const currentMonthBudget = summary?.currentMonthBudget || 0;
+  const currentMonthWasteAlertCount = summary?.currentMonthWasteAlertCount || 0;
+
   const budgetUsed =
-    monthlyBudget > 0
-      ? Math.round((totalExpenses / monthlyBudget) * 100)
+    currentMonthBudget > 0
+      ? Math.round((currentMonthExpenses / currentMonthBudget) * 100)
       : 0;
 
   return (
@@ -84,43 +85,41 @@ function Dashboard() {
       <div className="dashboard-cards">
         <div className="summary-card">
           <p>Total Expenses</p>
-          <h2>₹{totalExpenses}</h2>
+          <h2>₹{totalExpensesTillNow}</h2>
+          <span className="red-text">All-time spending</span>
+        </div>
+
+        <div className="summary-card">
+          <p>This Month Expense</p>
+          <h2>₹{currentMonthExpenses}</h2>
           <span className="red-text">Current month spending</span>
         </div>
 
         <div className="summary-card">
-          <p>Subscriptions</p>
-          <h2>₹{totalSubscriptionCost}</h2>
-          <span className="green-text">Total recurring cost</span>
-        </div>
-
-        <div className="summary-card">
-          <p>Budget Used</p>
-          <h2>{budgetUsed}%</h2>
+          <p>This Month Budget</p>
+          <h2>{budgetUsed}% used</h2>
 
           <div className="progress-bar">
             <div
               className="progress-fill"
-              style={{ width: `${budgetUsed}%` }}
+              style={{ width: `${Math.min(budgetUsed, 100)}%` }}
             ></div>
           </div>
 
-          <span>
-            ₹{remainingBudget} remaining of ₹{monthlyBudget}
-          </span>
+          <span>of ₹{currentMonthBudget}</span>
         </div>
 
         <div className="summary-card">
           <p>Waste Alerts</p>
-          <h2 className="orange-text">{wasteAlertCount}</h2>
-          <span className="orange-text">Needs your attention</span>
+          <h2 className="orange-text">{currentMonthWasteAlertCount}</h2>
+          <span className="orange-text">Current month risks</span>
         </div>
       </div>
 
       <div className="dashboard-grid">
         <div className="chart-card large-card">
           <div className="card-header">
-            <h3>Monthly Expenses</h3>
+            <h3>Expense Trends</h3>
 
             <select
               className="filter-select"
@@ -155,37 +154,37 @@ function Dashboard() {
         </div>
 
         <div className="chart-card">
-  <h3>Expenses by Category</h3>
+          <h3>Expenses by Category</h3>
 
-  {categories.length === 0 ? (
-    <p className="empty-text">No category data available.</p>
-  ) : (
-    <div className="pie-chart-box">
-      <ResponsiveContainer width="100%" height={230}>
-        <PieChart>
-          <Pie
-  data={categories}
-  dataKey="totalAmount"
-  nameKey="category"
-  cx="50%"
-  cy="50%"
-  outerRadius={90}
->
-            {categories.map((entry, index) => (
-              <Cell
-                key={`cell-${index}`}
-                fill={COLORS[index % COLORS.length]}
-              />
-            ))}
-          </Pie>
+          {categories.length === 0 ? (
+            <p className="empty-text">No category data available.</p>
+          ) : (
+            <div className="pie-chart-box">
+              <ResponsiveContainer width="100%" height={230}>
+                <PieChart>
+                  <Pie
+                    data={categories}
+                    dataKey="totalAmount"
+                    nameKey="category"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={95}
+                  >
+                    {categories.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={COLORS[index % COLORS.length]}
+                      />
+                    ))}
+                  </Pie>
 
-          <Tooltip />
-          <Legend />
-        </PieChart>
-      </ResponsiveContainer>
-    </div>
-  )}
-</div>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
 
         <div className="chart-card">
           <h3>Upcoming Renewals</h3>

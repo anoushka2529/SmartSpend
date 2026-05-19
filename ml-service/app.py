@@ -10,20 +10,20 @@ CORS(app)
 def home():
     return "SmartSpend ML Service is running"
 
-
 @app.route("/ml/analyze-waste", methods=["POST"])
 def analyze_waste():
     data = request.get_json()
 
     expenses = data.get("expenses", [])
     subscriptions = data.get("subscriptions", [])
+    monthly_budget = float(data.get("monthlyBudget", 0))
 
     alerts = []
 
     alerts.extend(detect_spending_spikes(expenses))
     alerts.extend(detect_duplicate_subscriptions(subscriptions))
-    alerts.extend(detect_high_recurring_cost(subscriptions))
-    alerts.extend(detect_high_recurring_cost(subscriptions))
+    alerts.extend(detect_high_recurring_cost(subscriptions, monthly_budget))
+
     return jsonify(alerts)
 
 

@@ -23,6 +23,7 @@ function Sidebar() {
       <Link to="/budget">💼 Budget</Link>
       <Link to="/waste-alerts">🔔 Waste Alerts</Link>
       <Link to="/profile">👤 Profile</Link>
+      <Link to="/reports">📄 Reports</Link>
     </div>
   );
 }
