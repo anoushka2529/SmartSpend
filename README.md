@@ -86,6 +86,7 @@ Integrated with Flask ML service:
 - OpenPDF
 - Git
 - Postman
+- Docker
 
 ---
 ##  Screenshots
@@ -97,32 +98,38 @@ Integrated with Flask ML service:
 <img width="1702" height="732" alt="image" src="https://github.com/user-attachments/assets/db76d323-0dbc-4978-83c6-669f46f758ee" />
 <img width="1697" height="738" alt="image" src="https://github.com/user-attachments/assets/3efd043d-b710-43c4-a0de-9a4080e5c800" />
 
-##  Project Structure
-
-```text
+## Project Structure
 SmartSpend
 │
 ├── frontend
-│ ├── src
-│ ├── components
-│ ├── pages
-│ └── assets
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src
+│       ├── components
+│       ├── pages
+│       ├── assets
+│       ├── api.js
+│       ├── App.jsx
+│       └── App.css
 │
 ├── backend
-│ ├── controller
-│ ├── service
-│ ├── repository
-│ ├── entity
-│ └── dto
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/main/java/com/smartspend/backend
+│       ├── controller
+│       ├── service
+│       ├── repository
+│       ├── entity
+│       ├── dto
+│       └── config
 │
 ├── ml-service
-│ └── app.py
+│   ├── Dockerfile
+│   └── app.py
 │
+├── docker-compose.yml
 └── README.md
-```
-
----
-
 ## ⚙️ Setup Instructions
 
 ### Clone Repository
@@ -132,55 +139,104 @@ git clone <repository-url>
 cd SmartSpend
 ```
 
-### Backend
+---
 
-```bash
-cd backend
-mvn spring-boot:run
-```
+##  Run with Docker
 
-Runs on:
+### Prerequisites
 
-```text
-http://localhost:8080
-```
+Install:
+
+- Docker Desktop
+- Git
+
+Ensure Docker Desktop is running before starting the application.
 
 ---
 
-### Frontend
+### Build and Run SmartSpend
 
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build
 ```
 
-Runs on:
+This command automatically:
+
+- Starts PostgreSQL database
+- Starts Spring Boot backend
+- Starts Flask ML service
+- Starts React frontend
+- Creates the Docker network for communication
+
+---
+
+### Access Application
+
+Frontend:
 
 ```text
 http://localhost:5173
 ```
 
----
+Backend API:
 
-### ML Service
-
-```bash
-cd ml-service
-
-pip install flask
-pip install flask-cors
-
-python app.py
+```text
+http://localhost:8080
 ```
 
-Runs on:
+Flask ML Service:
 
 ```text
 http://localhost:5000
 ```
 
 ---
+
+### Useful Docker Commands
+
+Start existing containers:
+
+```bash
+docker compose start
+```
+
+Stop application:
+
+```bash
+docker compose down
+```
+
+Stop without removing containers:
+
+```bash
+docker compose stop
+```
+
+Rebuild after code changes:
+
+```bash
+docker compose up --build
+```
+
+Check running containers:
+
+```bash
+docker ps
+```
+
+View logs:
+
+```bash
+docker compose logs
+```
+
+---
+
+## Database Note
+
+The application uses PostgreSQL inside Docker containers.
+
+Users created before Dockerization in a local PostgreSQL instance will not automatically appear inside the Docker database.
 
 ## Future Improvements
 
