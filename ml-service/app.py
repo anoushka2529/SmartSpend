@@ -23,7 +23,7 @@ def analyze_waste():
     alerts.extend(detect_spending_spikes(expenses))
     alerts.extend(detect_duplicate_subscriptions(subscriptions))
     alerts.extend(detect_high_recurring_cost(subscriptions))
-
+    alerts.extend(detect_high_recurring_cost(subscriptions))
     return jsonify(alerts)
 
 
@@ -77,17 +77,22 @@ def detect_duplicate_subscriptions(subscriptions):
     return alerts
 
 
-def detect_high_recurring_cost(subscriptions):
+def detect_high_recurring_cost(subscriptions, monthly_budget):
     alerts = []
+
+    if monthly_budget <= 0:
+        return alerts
 
     for subscription in subscriptions:
         cost = float(subscription.get("cost", 0))
         name = subscription.get("subscriptionName", "A subscription")
 
-        if cost >= 1000:
+        percentage = (cost / monthly_budget) * 100
+
+        if percentage >= 10:
             alerts.append({
                 "alertType": "High Recurring Cost",
-                "message": f"{name} costs ₹{cost}, which may be a high recurring expense.",
+                "message": f"{name} costs ₹{cost}, which is {percentage:.1f}% of your monthly budget.",
                 "severity": "Medium"
             })
 

@@ -9,13 +9,15 @@ public class MlWasteRequest {
 
     private List<Expense> expenses;
     private List<Subscription> subscriptions;
+    private Double monthlyBudget;
 
     public MlWasteRequest() {
     }
 
-    public MlWasteRequest(List<Expense> expenses, List<Subscription> subscriptions) {
+    public MlWasteRequest(List<Expense> expenses, List<Subscription> subscriptions, Double monthlyBudget) {
         this.expenses = expenses;
         this.subscriptions = subscriptions;
+        this.monthlyBudget = monthlyBudget;
     }
 
     public List<Expense> getExpenses() {
@@ -32,5 +34,13 @@ public class MlWasteRequest {
 
     public void setSubscriptions(List<Subscription> subscriptions) {
         this.subscriptions = subscriptions;
+    }
+
+    public Double getMonthlyBudget() {
+        return monthlyBudget;
+    }
+
+    public void setMonthlyBudget(Double monthlyBudget) {
+        this.monthlyBudget = monthlyBudget;
     }
 }
