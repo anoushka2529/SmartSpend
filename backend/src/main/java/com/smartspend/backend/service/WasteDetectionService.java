@@ -21,69 +21,69 @@ import java.util.Optional;
 @Service
 public class WasteDetectionService {
 
-    private final ExpenseRepository expenseRepository;
-    private final SubscriptionRepository subscriptionRepository;
-    private final BudgetRepository budgetRepository;
-    private final RestTemplate restTemplate;
+        private final ExpenseRepository expenseRepository;
+        private final SubscriptionRepository subscriptionRepository;
+        private final BudgetRepository budgetRepository;
+        private final RestTemplate restTemplate;
 
-    public WasteDetectionService(
-            ExpenseRepository expenseRepository,
-            SubscriptionRepository subscriptionRepository,
-            BudgetRepository budgetRepository,
-            RestTemplate restTemplate) {
-        this.expenseRepository = expenseRepository;
-        this.subscriptionRepository = subscriptionRepository;
-        this.budgetRepository = budgetRepository;
-        this.restTemplate = restTemplate;
-    }
-
-    public List<WasteAlertResponse> getWasteAlerts(Long userId) {
-
-        List<Expense> expenses = expenseRepository.findByUserId(userId);
-        List<Subscription> subscriptions = subscriptionRepository.findByUserId(userId);
-
-        LocalDate today = LocalDate.now();
-        String currentMonth = today.getMonth().name();
-        Integer currentYear = today.getYear();
-
-        Optional<Budget> budgetOptional = budgetRepository
-                .findByUserIdAndMonthAndYear(userId, currentMonth, currentYear);
-
-        Double monthlyBudget = budgetOptional
-                .map(Budget::getMonthlyLimit)
-                .orElse(0.0);
-
-        MlWasteRequest requestBody = new MlWasteRequest(
-                expenses,
-                subscriptions,
-                monthlyBudget);
-
-        String flaskUrl = "http://localhost:5000/ml/analyze-waste";
-
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<MlWasteRequest> requestEntity = new HttpEntity<>(requestBody, headers);
-
-            ResponseEntity<List<WasteAlertResponse>> response = restTemplate.exchange(
-                    flaskUrl,
-                    HttpMethod.POST,
-                    requestEntity,
-                    new ParameterizedTypeReference<List<WasteAlertResponse>>() {
-                    });
-
-            return response.getBody();
-
-        } catch (Exception e) {
-            List<WasteAlertResponse> fallbackAlerts = new ArrayList<>();
-
-            fallbackAlerts.add(new WasteAlertResponse(
-                    "ML Service Unavailable",
-                    "Unable to connect to Flask ML service. Please make sure it is running.",
-                    "Medium"));
-
-            return fallbackAlerts;
+        public WasteDetectionService(
+                        ExpenseRepository expenseRepository,
+                        SubscriptionRepository subscriptionRepository,
+                        BudgetRepository budgetRepository,
+                        RestTemplate restTemplate) {
+                this.expenseRepository = expenseRepository;
+                this.subscriptionRepository = subscriptionRepository;
+                this.budgetRepository = budgetRepository;
+                this.restTemplate = restTemplate;
         }
-    }
+
+        public List<WasteAlertResponse> getWasteAlerts(Long userId) {
+
+                List<Expense> expenses = expenseRepository.findByUserId(userId);
+                List<Subscription> subscriptions = subscriptionRepository.findByUserId(userId);
+
+                LocalDate today = LocalDate.now();
+                String currentMonth = today.getMonth().name();
+                Integer currentYear = today.getYear();
+
+                Optional<Budget> budgetOptional = budgetRepository
+                                .findByUserIdAndMonthAndYear(userId, currentMonth, currentYear);
+
+                Double monthlyBudget = budgetOptional
+                                .map(Budget::getMonthlyLimit)
+                                .orElse(0.0);
+
+                MlWasteRequest requestBody = new MlWasteRequest(
+                                expenses,
+                                subscriptions,
+                                monthlyBudget);
+
+                String flaskUrl = "http://ml-service:5000/ml/analyze-waste";
+
+                try {
+                        HttpHeaders headers = new HttpHeaders();
+                        headers.setContentType(MediaType.APPLICATION_JSON);
+
+                        HttpEntity<MlWasteRequest> requestEntity = new HttpEntity<>(requestBody, headers);
+
+                        ResponseEntity<List<WasteAlertResponse>> response = restTemplate.exchange(
+                                        flaskUrl,
+                                        HttpMethod.POST,
+                                        requestEntity,
+                                        new ParameterizedTypeReference<List<WasteAlertResponse>>() {
+                                        });
+
+                        return response.getBody();
+
+                } catch (Exception e) {
+                        List<WasteAlertResponse> fallbackAlerts = new ArrayList<>();
+
+                        fallbackAlerts.add(new WasteAlertResponse(
+                                        "ML Service Unavailable",
+                                        "Unable to connect to Flask ML service. Please make sure it is running.",
+                                        "Medium"));
+
+                        return fallbackAlerts;
+                }
+        }
 }
