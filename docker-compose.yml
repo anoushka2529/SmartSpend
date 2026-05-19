@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: smartspend-postgres
+    environment:
+      POSTGRES_DB: smartspend_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - smartspend_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: smartspend-backend
+    depends_on:
+      - postgres
+      - ml-service
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/smartspend_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+  ml-service:
+    build: ./ml-service
+    container_name: smartspend-ml
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: smartspend-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  smartspend_data:
